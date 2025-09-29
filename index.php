@@ -32,15 +32,23 @@
 
 <body class="flex flex-col md:flex-row h-screen bg-black text-gray-200 font-sans">
 
-  <!-- Sidebar -->
+  <button id="sidebarToggleBtn"
+    class="fixed top-4 left-4 z-50 p-2 bg-zinc-800 rounded-md md:hidden hover:bg-zinc-700">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24"
+      stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+  </button>
+
+  <div id="sidebarOverlay" class="fixed inset-0 bg-black/60 z-30 hidden md:hidden"></div>
+
   <div id="sidebar"
-    class="fixed md:static top-0 left-0 h-full w-80 md:w-96 bg-zinc-900 p-6 overflow-y-auto border-r border-zinc-800 flex flex-col space-y-5 transform md:translate-x-0 transition-transform duration-300 z-40">
+    class="fixed md:static top-0 left-0 h-full w-80 md:w-96 bg-zinc-900 p-6 overflow-y-auto border-r border-zinc-800 flex flex-col space-y-5 transform -translate-x-full md:translate-x-0 transition-transform duration-300 z-40">
 
     <div class="flex justify-center">
       <img src="Logo.jpg" alt="Logo" class="w-80 h-30 object-cover rounded-[12px] mb-4">
     </div>
 
-    <!-- Upload Background -->
     <div>
       <label class="block text-sm font-semibold mb-1">Tambah Gambar</label>
       <input type="file" id="bgFile" accept="image/*" multiple
@@ -51,16 +59,16 @@
       <div id="imageList" class="flex flex-col gap-2 max-h-64 overflow-y-auto"></div>
     </div>
 
-    <!-- Shape Rounded -->
     <div>
       <label class="block text-sm font-semibold mb-1">Tambah Shape Rounded</label>
-      <button id="addShapeBtn" class="w-full bg-red-600 py-2 rounded-lg hover:bg-red-700 mb-2">➕ Tambah Shape</button>
+      <button id="addShapeBtn" class="w-full bg-red-600 py-2 rounded-lg hover:bg-red-700 mb-2">➕ Tambah
+        Shape</button>
       <div id="shapeList" class="flex flex-col gap-2"></div>
-      <p class="text-xs text-zinc-400 mt-1">Klik shape pada canvas untuk pilih. Drag untuk pindah shape. Jika shape
+      <p class="text-xs text-zinc-400 mt-1">Klik shape pada canvas untuk pilih. Drag untuk pindah shape. Jika
+        shape
         berisi gambar, klik & drag untuk mengatur posisi gambar di dalam shape.</p>
     </div>
 
-    <!-- Teks Overlay -->
     <div>
       <label class="block text-sm font-semibold mb-1">Teks Overlay</label>
       <textarea id="newText" rows="4" placeholder="Ketik teks di sini"
@@ -83,17 +91,18 @@
 
     <div>
       <label class="block font-semibold mb-1 text-sm">Posisi Teks</label>
-      <input type="range" id="textOffset" min="-0.8" max="1" step="0.05" value="-0.8" class="w-full accent-blue-500">
+      <input type="range" id="textOffset" min="-0.8" max="1" step="0.05" value="-0.8"
+        class="w-full accent-blue-500">
     </div>
 
     <hr class="my-4 border-zinc-700">
 
     <button id="downloadBtn" class="w-full bg-indigo-600 py-2 rounded-lg hover:bg-indigo-700 transition mb-2">⬇️
       Download PNG</button>
-    <button id="clearBtn" class="w-full bg-red-600 py-2 rounded-lg hover:bg-red-700 transition">🗑️ Clear Semua</button>
+    <button id="clearBtn" class="w-full bg-red-600 py-2 rounded-lg hover:bg-red-700 transition">🗑️ Clear
+      Semua</button>
   </div>
 
-  <!-- Canvas Preview -->
   <div class="flex-1 flex flex-col items-center justify-center p-6 overflow-auto">
     <div class="bg-zinc-950 border border-zinc-800 rounded-xl shadow-2xl p-4 mb-4 w-full max-w-[720px]">
       <canvas id="canvas" width="720" height="720"></canvas>
@@ -101,7 +110,39 @@
   </div>
 
   <script>
-    // DOM
+    // --- PENAMBAHAN BARU: Kontrol Sidebar ---
+    const sidebar = document.getElementById('sidebar');
+    const sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    // Fungsi untuk membuka sidebar
+    const openSidebar = () => {
+      sidebar.classList.remove('-translate-x-full');
+      sidebarOverlay.classList.remove('hidden');
+    };
+
+    // Fungsi untuk menutup sidebar
+    const closeSidebar = () => {
+      sidebar.classList.add('-translate-x-full');
+      sidebarOverlay.classList.add('hidden');
+    };
+
+    // Event listener untuk tombol toggle
+    sidebarToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation(); // Mencegah event bubble up
+      if (sidebar.classList.contains('-translate-x-full')) {
+        openSidebar();
+      } else {
+        closeSidebar();
+      }
+    });
+
+    // Event listener untuk overlay (menutup sidebar saat diklik)
+    sidebarOverlay.addEventListener('click', closeSidebar);
+    // --- AKHIR PENAMBAHAN BARU ---
+
+
+    // DOM (Kode Asli)
     const canvas = document.getElementById('canvas');
     const ctx = canvas.getContext('2d');
     const bgFile = document.getElementById('bgFile');
@@ -116,7 +157,7 @@
     const fontFamilySelect = document.getElementById('fontFamily');
     const fontSizeSlider = document.getElementById('fontSize');
 
-    // State
+    // State (Kode Asli)
     let canvasSize = 720;
     let bgImages = []; // {img, offsetX, offsetY, scale}
     let shapes = []; // {id, cx, cy, w, h, color, img, imgX, imgY, imgW, imgH}
@@ -127,18 +168,28 @@
     templateImage.src = 'TemplateSb.png';
     templateImage.onload = () => render();
 
-    // helpers
+    // helpers (Kode Asli)
     function fitImageToCanvas(img, size) {
-      const cw = size, ch = size;
-      const iw = img.width, ih = img.height;
+      const cw = size,
+        ch = size;
+      const iw = img.width,
+        ih = img.height;
       const scale = Math.max(cw / iw, ch / ih);
-      const dw = iw * scale, dh = ih * scale;
-      const dx = (cw - dw) / 2, dy = (ch - dh) / 2;
-      return { dw, dh, dx, dy };
+      const dw = iw * scale,
+        dh = ih * scale;
+      const dx = (cw - dw) / 2,
+        dy = (ch - dh) / 2;
+      return {
+        dw,
+        dh,
+        dx,
+        dy
+      };
     }
 
     function isPointInEllipse(px, py, cx, cy, rx, ry) {
-      const dx = px - cx, dy = py - cy;
+      const dx = px - cx,
+        dy = py - cy;
       return ((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry)) <= 1;
     }
 
@@ -162,7 +213,9 @@
           if (ctx.measureText(testLine).width > maxWidth && line) {
             lines.push(line.trim());
             line = words[n];
-          } else { line = testLine; }
+          } else {
+            line = testLine;
+          }
         }
         if (line) lines.push(line.trim());
         if (p < paragraphs.length - 1) lines.push('');
@@ -171,7 +224,10 @@
       let y = boxY + boxH * offset;
       for (let i = 0; i < lines.length; i++) {
         const l = lines[i];
-        if (l === '') { y += lineHeight; continue; }
+        if (l === '') {
+          y += lineHeight;
+          continue;
+        }
         ctx.fillText(l, boxX + boxW / 2, y);
         y += lineHeight;
       }
@@ -269,7 +325,9 @@
       }
     }
 
-    function render() { renderCanvas(ctx, canvasSize); }
+    function render() {
+      renderCanvas(ctx, canvasSize);
+    }
 
     // create a shape item in sidebar (controls)
     function addShapeItem(shape) {
@@ -280,23 +338,19 @@
       const btnLabel = shape.img ? "Ganti Gambar" : "Tambahkan Gambar";
 
       div.innerHTML = `
-        <!-- Slider di atas -->
         <div class="flex items-center gap-2 mb-2">
           <label class="text-xs w-16">Ukuran</label>
           <input type="range" min="50" max="500" value="${shape.w}" class="flex-1 shapeSize">
         </div>
 
-        <!-- Preview kecil -->
         <canvas class="shapePreview self-center" width="80" height="80" style="border-radius:8px;background:#000"></canvas>
 
-        <!-- Tombol Ganti/Tambah dan Hapus Shape -->
         <div class="flex gap-2 mb-2">
           <input type="file" accept="image/*" class="shapeImgInput text-xs hidden">
           <button class="flex-1 bg-blue-600 py-1 rounded text-sm changeShapeImgBtn">${btnLabel}</button>
           <button class="flex-1 bg-red-600 py-1 rounded text-sm removeShapeBtn">Hapus Shape</button>
         </div>
 
-        <!-- Tombol Hapus Gambar -->
         <div class="flex gap-2">
           <button class="flex-1 bg-yellow-600 py-1 rounded text-sm removeShapeImgBtn ${shape.img ? '' : 'hidden'}">Hapus Gambar</button>
         </div>
@@ -313,7 +367,8 @@
       // preview render (mimic canvas clipping and cover)
       function renderPreview() {
         pctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
-        const pw = previewCanvas.width, ph = previewCanvas.height;
+        const pw = previewCanvas.width,
+          ph = previewCanvas.height;
         pctx.save();
         pctx.beginPath();
         pctx.ellipse(pw / 2, ph / 2, pw * 0.45, ph * 0.45, 0, 0, Math.PI * 2);
@@ -444,7 +499,7 @@
           const fData = fitImageToCanvas(img, canvasSize);
           const imgObj = {
             img,
-            offsetX: fData.dx,  // simpan posisi di ruang canvas (canvasSize)
+            offsetX: fData.dx, // simpan posisi di ruang canvas (canvasSize)
             offsetY: fData.dy,
             scale: 1
           };
@@ -468,9 +523,26 @@
       const duplicateBtn = div.querySelector('.duplicateBtn');
       const removeBtn = div.querySelector('.removeBtn');
 
-      slider.addEventListener('input', e => { imgObj.scale = parseFloat(e.target.value); render(); });
-      removeBtn.addEventListener('click', () => { bgImages = bgImages.filter(i => i !== imgObj); div.remove(); render(); });
-      duplicateBtn.addEventListener('click', () => { const newImgObj = { img: imgObj.img, offsetX: imgObj.offsetX + 20, offsetY: imgObj.offsetY + 20, scale: imgObj.scale }; bgImages.push(newImgObj); addBgImageItem(newImgObj); render(); });
+      slider.addEventListener('input', e => {
+        imgObj.scale = parseFloat(e.target.value);
+        render();
+      });
+      removeBtn.addEventListener('click', () => {
+        bgImages = bgImages.filter(i => i !== imgObj);
+        div.remove();
+        render();
+      });
+      duplicateBtn.addEventListener('click', () => {
+        const newImgObj = {
+          img: imgObj.img,
+          offsetX: imgObj.offsetX + 20,
+          offsetY: imgObj.offsetY + 20,
+          scale: imgObj.scale
+        };
+        bgImages.push(newImgObj);
+        addBgImageItem(newImgObj);
+        render();
+      });
 
       imageList.appendChild(div);
     }
@@ -479,11 +551,17 @@
     let activeShape = null;
     let draggingShape = false;
     let draggingImage = false;
-    let dragOffset = { x: 0, y: 0 };
+    let dragOffset = {
+      x: 0,
+      y: 0
+    };
 
     let activeBgIndex = null;
     let draggingBg = false;
-    let bgDragStart = { x: 0, y: 0 };
+    let bgDragStart = {
+      x: 0,
+      y: 0
+    };
 
     canvas.addEventListener('mousedown', (e) => {
       const rect = canvas.getBoundingClientRect();
@@ -493,7 +571,8 @@
       // 1) check shapes top-down
       for (let i = shapes.length - 1; i >= 0; i--) {
         const s = shapes[i];
-        const rx = s.w / 2, ry = s.h / 2;
+        const rx = s.w / 2,
+          ry = s.h / 2;
         if (isPointInEllipse(px, py, s.cx, s.cy, rx, ry)) {
           activeShape = s;
           // if shape has image and point is inside image rect -> drag image
@@ -548,13 +627,17 @@
       const py = (e.clientY - rect.top) * (canvas.height / rect.height);
 
       if (draggingShape && activeShape) {
-        const prevCx = activeShape.cx, prevCy = activeShape.cy;
+        const prevCx = activeShape.cx,
+          prevCy = activeShape.cy;
         activeShape.cx = px - dragOffset.x;
         activeShape.cy = py - dragOffset.y;
         // move image together (delta)
         const dx = activeShape.cx - prevCx;
         const dy = activeShape.cy - prevCy;
-        if (activeShape.img) { activeShape.imgX += dx; activeShape.imgY += dy; }
+        if (activeShape.img) {
+          activeShape.imgX += dx;
+          activeShape.imgY += dy;
+        }
         render();
       } else if (draggingImage && activeShape) {
         activeShape.imgX = px - dragOffset.x;
@@ -575,7 +658,13 @@
       }
     });
 
-    window.addEventListener('mouseup', () => { draggingShape = false; draggingImage = false; activeShape = null; draggingBg = false; activeBgIndex = null; });
+    window.addEventListener('mouseup', () => {
+      draggingShape = false;
+      draggingImage = false;
+      activeShape = null;
+      draggingBg = false;
+      activeBgIndex = null;
+    });
 
     // Touch support (basic)
     canvas.addEventListener('touchstart', (ev) => {
@@ -589,9 +678,16 @@
         if (isPointInEllipse(px, py, s.cx, s.cy, s.w / 2, s.h / 2)) {
           activeShape = s;
           if (s.img && px >= s.imgX && px <= s.imgX + s.imgW && py >= s.imgY && py <= s.imgY + s.imgH) {
-            draggingImage = true; dragOffset.x = px - s.imgX; dragOffset.y = py - s.imgY;
-          } else { draggingShape = true; dragOffset.x = px - s.cx; dragOffset.y = py - s.cy; }
-          shapes.splice(i, 1); shapes.push(s);
+            draggingImage = true;
+            dragOffset.x = px - s.imgX;
+            dragOffset.y = py - s.imgY;
+          } else {
+            draggingShape = true;
+            dragOffset.x = px - s.cx;
+            dragOffset.y = py - s.cy;
+          }
+          shapes.splice(i, 1);
+          shapes.push(s);
           ev.preventDefault();
           render();
           return;
@@ -606,11 +702,21 @@
         const x2 = x1 + f.dw * imgObj.scale;
         const y2 = y1 + f.dh * imgObj.scale;
         if (px >= x1 && px <= x2 && py >= y1 && py <= y2) {
-          activeBgIndex = i; draggingBg = true; bgDragStart.x = px - imgObj.offsetX; bgDragStart.y = py - imgObj.offsetY;
-          bgImages.splice(i, 1); bgImages.push(imgObj); renderImageListUI(); render(); ev.preventDefault(); return;
+          activeBgIndex = i;
+          draggingBg = true;
+          bgDragStart.x = px - imgObj.offsetX;
+          bgDragStart.y = py - imgObj.offsetY;
+          bgImages.splice(i, 1);
+          bgImages.push(imgObj);
+          renderImageListUI();
+          render();
+          ev.preventDefault();
+          return;
         }
       }
-    }, { passive: false });
+    }, {
+      passive: false
+    });
 
     canvas.addEventListener('touchmove', (ev) => {
       if (!draggingShape && !draggingImage && !draggingBg) return;
@@ -620,55 +726,96 @@
       const py = (t.clientY - rect.top) * (canvas.height / rect.height);
 
       if (draggingShape && activeShape) {
-        const prevCx = activeShape.cx, prevCy = activeShape.cy;
-        activeShape.cx = px - dragOffset.x; activeShape.cy = py - dragOffset.y;
-        const dx = activeShape.cx - prevCx, dy = activeShape.cy - prevCy; if (activeShape.img) { activeShape.imgX += dx; activeShape.imgY += dy; }
+        const prevCx = activeShape.cx,
+          prevCy = activeShape.cy;
+        activeShape.cx = px - dragOffset.x;
+        activeShape.cy = py - dragOffset.y;
+        const dx = activeShape.cx - prevCx,
+          dy = activeShape.cy - prevCy;
+        if (activeShape.img) {
+          activeShape.imgX += dx;
+          activeShape.imgY += dy;
+        }
         render();
       } else if (draggingImage && activeShape) {
-        activeShape.imgX = px - dragOffset.x; activeShape.imgY = py - dragOffset.y;
-        const clampXMin = activeShape.cx - activeShape.imgW + activeShape.w / 2; const clampXMax = activeShape.cx - activeShape.w / 2;
+        activeShape.imgX = px - dragOffset.x;
+        activeShape.imgY = py - dragOffset.y;
+        const clampXMin = activeShape.cx - activeShape.imgW + activeShape.w / 2;
+        const clampXMax = activeShape.cx - activeShape.w / 2;
         activeShape.imgX = Math.max(Math.min(activeShape.imgX, clampXMax), clampXMin);
-        const clampYMin = activeShape.cy - activeShape.imgH + activeShape.h / 2; const clampYMax = activeShape.cy - activeShape.h / 2;
+        const clampYMin = activeShape.cy - activeShape.imgH + activeShape.h / 2;
+        const clampYMax = activeShape.cy - activeShape.h / 2;
         activeShape.imgY = Math.max(Math.min(activeShape.imgY, clampYMax), clampYMin);
         render();
       } else if (draggingBg && activeBgIndex !== null) {
-        const imgObj = bgImages[activeBgIndex]; imgObj.offsetX = px - bgDragStart.x; imgObj.offsetY = py - bgDragStart.y; render();
+        const imgObj = bgImages[activeBgIndex];
+        imgObj.offsetX = px - bgDragStart.x;
+        imgObj.offsetY = py - bgDragStart.y;
+        render();
       }
       ev.preventDefault();
-    }, { passive: false });
+    }, {
+      passive: false
+    });
 
-    window.addEventListener('touchend', () => { draggingShape = false; draggingImage = false; activeShape = null; draggingBg = false; activeBgIndex = null; });
+    window.addEventListener('touchend', () => {
+      draggingShape = false;
+      draggingImage = false;
+      activeShape = null;
+      draggingBg = false;
+      activeBgIndex = null;
+    });
 
     // helper: re-render image list UI (simple way to keep order consistent)
     function renderImageListUI() {
       imageList.innerHTML = '';
-      bgImages.forEach(imgObj => { addBgImageItem(imgObj); });
+      bgImages.forEach(imgObj => {
+        addBgImageItem(imgObj);
+      });
     }
 
     // Text events
     function updateTextObj() {
       const val = newTextInput.value;
-      if (!val || !val.trim()) { textObj = null; render(); return; }
-      textObj = { text: val, size: parseInt(fontSizeSlider.value), color: colorInput.value, font: fontFamilySelect.value };
+      if (!val || !val.trim()) {
+        textObj = null;
+        render();
+        return;
+      }
+      textObj = {
+        text: val,
+        size: parseInt(fontSizeSlider.value),
+        color: colorInput.value,
+        font: fontFamilySelect.value
+      };
       render();
     }
     newTextInput.addEventListener('input', updateTextObj);
     fontSizeSlider.addEventListener('input', updateTextObj);
     colorInput.addEventListener('input', updateTextObj);
     fontFamilySelect.addEventListener('change', updateTextObj);
-    textOffsetSlider.addEventListener('input', e => { textOffset = parseFloat(e.target.value); render(); });
+    textOffsetSlider.addEventListener('input', e => {
+      textOffset = parseFloat(e.target.value);
+      render();
+    });
 
     // Clear
     clearBtn.addEventListener('click', () => {
       if (!confirm('Hapus semua teks, gambar, dan shape?')) return;
-      textObj = null; bgImages = []; shapes = []; imageList.innerHTML = ''; shapeList.innerHTML = ''; render();
+      textObj = null;
+      bgImages = [];
+      shapes = [];
+      imageList.innerHTML = '';
+      shapeList.innerHTML = '';
+      render();
     });
 
     // Download (export to 1080) -> uses scaled renderCanvas
     downloadBtn.addEventListener('click', () => {
       const offCanvas = document.createElement('canvas');
       const out = 1080;
-      offCanvas.width = out; offCanvas.height = out;
+      offCanvas.width = out;
+      offCanvas.height = out;
       renderCanvas(offCanvas.getContext('2d'), out);
       const a = document.createElement('a');
       a.href = offCanvas.toDataURL('image/png');
@@ -687,7 +834,12 @@
             img.onload = () => {
               // position initial sesuai fit on canvas preview
               const fData = fitImageToCanvas(img, canvasSize);
-              const imgObj = { img, offsetX: fData.dx, offsetY: fData.dy, scale: 1 };
+              const imgObj = {
+                img,
+                offsetX: fData.dx,
+                offsetY: fData.dy,
+                scale: 1
+              };
               bgImages.push(imgObj);
               addBgImageItem(imgObj);
               render();
